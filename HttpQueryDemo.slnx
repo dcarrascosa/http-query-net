@@ -6,4 +6,7 @@
     <Project Path="src/HttpQueryDemo.Contracts/HttpQueryDemo.Contracts.csproj" />
     <Project Path="src/HttpQueryDemo.ServiceDefaults/HttpQueryDemo.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/HttpQueryDemo.Tests/HttpQueryDemo.Tests.csproj" />
+  </Folder>
 </Solution>
