@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/HttpQueryDemo.Api/HttpQueryDemo.Api.csproj" />
     <Project Path="src/HttpQueryDemo.Contracts/HttpQueryDemo.Contracts.csproj" />
   </Folder>
 </Solution>
