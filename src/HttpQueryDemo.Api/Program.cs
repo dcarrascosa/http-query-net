@@ -13,6 +13,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 var app = builder.Build();
 
+// Serve the interactive playground (wwwroot/index.html) at the site root.
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 // A friendly liveness endpoint.
 app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 

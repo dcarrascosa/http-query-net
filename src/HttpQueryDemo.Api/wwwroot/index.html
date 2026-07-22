@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HTTP QUERY playground · .NET 10</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #0f1115;
+      --panel: #171a21;
+      --panel-2: #1e222b;
+      --border: #2a2f3a;
+      --text: #e6e9ef;
+      --muted: #9aa4b2;
+      --accent: #7c9cff;
+      --accent-2: #5ad1a0;
+      --danger: #ff7b72;
+      --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f5f6f8; --panel: #ffffff; --panel-2: #f0f2f5; --border: #dce0e6;
+        --text: #1b1f27; --muted: #5c6673; --accent: #3b5bff; --accent-2: #0f9d76;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--sans); background: var(--bg); color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      padding: 1.5rem clamp(1rem, 4vw, 3rem);
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, var(--panel), transparent);
+    }
+    header h1 { margin: 0; font-size: 1.4rem; letter-spacing: -0.02em; }
+    header h1 code {
+      font-family: var(--mono); color: var(--accent-2);
+      background: color-mix(in oklab, var(--accent-2) 15%, transparent);
+      padding: 0 .35em; border-radius: 6px;
+    }
+    header p { margin: .35rem 0 0; color: var(--muted); font-size: .92rem; max-width: 70ch; }
+    main {
+      display: grid; gap: 1.25rem; padding: clamp(1rem, 4vw, 3rem);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.25rem;
+    }
+    .card h2 { margin: 0 0 1rem; font-size: 1rem; letter-spacing: -0.01em; }
+    label { display: block; font-size: .82rem; color: var(--muted); margin: .8rem 0 .3rem; }
+    input, select {
+      width: 100%; padding: .5rem .6rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      font-family: inherit; font-size: .9rem;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .3rem; }
+    .chip {
+      cursor: pointer; user-select: none; font-size: .8rem;
+      padding: .3rem .6rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    }
+    .chip[aria-pressed="true"] {
+      border-color: var(--accent); color: var(--text);
+      background: color-mix(in oklab, var(--accent) 22%, transparent);
+    }
+    .checks { display: flex; gap: 1.25rem; margin-top: .9rem; flex-wrap: wrap; }
+    .checks label { display: flex; align-items: center; gap: .45rem; margin: 0; color: var(--text); font-size: .88rem; }
+    .checks input { width: auto; }
+    button.send {
+      margin-top: 1.2rem; width: 100%; cursor: pointer;
+      padding: .7rem 1rem; border: none; border-radius: 10px;
+      background: var(--accent); color: white; font-size: .95rem; font-weight: 600;
+    }
+    button.send:hover { filter: brightness(1.08); }
+    .verb {
+      font-family: var(--mono); font-weight: 700; color: var(--accent-2);
+    }
+    pre {
+      margin: 0; padding: .9rem; border-radius: 10px; overflow-x: auto;
+      background: var(--panel-2); border: 1px solid var(--border);
+      font-family: var(--mono); font-size: .82rem; line-height: 1.45;
+    }
+    .subhead { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 1rem 0 .4rem; }
+    .subhead:first-of-type { margin-top: 0; }
+    .status { font-family: var(--mono); font-size: .85rem; margin-bottom: .5rem; }
+    .status.ok { color: var(--accent-2); }
+    .status.err { color: var(--danger); }
+    .products { display: grid; gap: .6rem; margin-top: .8rem; }
+    .product {
+      display: flex; justify-content: space-between; gap: 1rem;
+      padding: .6rem .8rem; border: 1px solid var(--border); border-radius: 10px;
+      background: var(--panel-2); font-size: .88rem;
+    }
+    .product .name { font-weight: 600; }
+    .product .meta { color: var(--muted); font-size: .8rem; }
+    .product .price { font-family: var(--mono); color: var(--accent-2); white-space: nowrap; }
+    .note {
+      font-size: .82rem; color: var(--muted); border-left: 3px solid var(--accent);
+      padding: .2rem 0 .2rem .7rem; margin-top: 1rem;
+    }
+    a { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>HTTP <code>QUERY</code> playground</h1>
+    <p>
+      Build a search, hit <span class="verb">Send QUERY</span>, and watch the browser
+      issue a real HTTP <code>QUERY</code> request — a safe, idempotent, cacheable read
+      that carries its criteria in the <strong>body</strong>. Powered by ASP.NET Core 10
+      &amp; <code>HttpMethods.Query</code>.
+    </p>
+  </header>
+
+  <main>
+    <section class="card" aria-label="Query builder">
+      <h2>1 · Build your query</h2>
+
+      <label for="search">Name contains</label>
+      <input id="search" type="text" placeholder="e.g. keyboard" />
+
+      <label>Categories</label>
+      <div class="chips" id="categories">
+        <span class="chip" role="button" aria-pressed="false" data-value="keyboards">keyboards</span>
+        <span class="chip" role="button" aria-pressed="false" data-value="mice">mice</span>
+        <span class="chip" role="button" aria-pressed="false" data-value="monitors">monitors</span>
+        <span class="chip" role="button" aria-pressed="false" data-value="audio">audio</span>
+        <span class="chip" role="button" aria-pressed="false" data-value="video">video</span>
+        <span class="chip" role="button" aria-pressed="false" data-value="accessories">accessories</span>
+      </div>
+
+      <label>Tags (match any)</label>
+      <div class="chips" id="tags">
+        <span class="chip" role="button" aria-pressed="false" data-value="wireless">wireless</span>
+        <span class="chip" role="button" aria-pressed="false" data-value="rgb">rgb</span>
+        <span class="chip" role="button" aria-pressed="false" data-value="usb-c">usb-c</span>
+        <span class="chip" role="button" aria-pressed="false" data-value="4k">4k</span>
+        <span class="chip" role="button" aria-pressed="false" data-value="ergonomic">ergonomic</span>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="minPrice">Min price (€)</label>
+          <input id="minPrice" type="number" min="0" step="0.01" placeholder="0" />
+        </div>
+        <div>
+          <label for="maxPrice">Max price (€)</label>
+          <input id="maxPrice" type="number" min="0" step="0.01" placeholder="1000" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="sortBy">Sort by</label>
+          <select id="sortBy">
+            <option value="name">Name</option>
+            <option value="price">Price</option>
+            <option value="inStock">In stock</option>
+          </select>
+        </div>
+        <div>
+          <label for="pageSize">Page size</label>
+          <input id="pageSize" type="number" min="1" max="100" value="20" />
+        </div>
+      </div>
+
+      <div class="checks">
+        <label><input id="descending" type="checkbox" /> Descending</label>
+        <label><input id="inStockOnly" type="checkbox" /> In stock only</label>
+        <label><input id="includeInactive" type="checkbox" /> Include inactive</label>
+      </div>
+
+      <button class="send" id="send">Send <span class="verb" style="color:white">QUERY</span></button>
+
+      <p class="note">
+        Notice the request method below is literally <code>QUERY</code>. The Fetch API
+        happily sends custom, valid HTTP methods — so the browser is a first-class QUERY
+        client too, no polyfill required.
+      </p>
+    </section>
+
+    <section class="card" aria-label="Request and response">
+      <h2>2 · What went over the wire</h2>
+
+      <div class="subhead">Request</div>
+      <pre id="request">(press "Send QUERY")</pre>
+
+      <div class="subhead">Response</div>
+      <div class="status" id="status"></div>
+      <pre id="response"></pre>
+
+      <div class="subhead">Results</div>
+      <div class="products" id="products"></div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    // Toggleable chip groups (categories, tags).
+    function selected(groupId) {
+      return [...document.querySelectorAll(`#${groupId} .chip[aria-pressed="true"]`)]
+        .map((c) => c.dataset.value);
+    }
+    for (const group of ["categories", "tags"]) {
+      $(group).addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        const on = chip.getAttribute("aria-pressed") === "true";
+        chip.setAttribute("aria-pressed", String(!on));
+      });
+    }
+
+    // Build a ProductQuery object from the form, omitting empty fields so the
+    // JSON body stays as small and readable as the query actually is.
+    function buildQuery() {
+      const q = {};
+      const search = $("search").value.trim();
+      if (search) q.search = search;
+
+      const cats = selected("categories");
+      if (cats.length) q.categories = cats;
+
+      const tags = selected("tags");
+      if (tags.length) q.tags = tags;
+
+      const min = $("minPrice").value;
+      if (min !== "") q.minPrice = Number(min);
+      const max = $("maxPrice").value;
+      if (max !== "") q.maxPrice = Number(max);
+
+      if ($("inStockOnly").checked) q.inStockOnly = true;
+      if ($("includeInactive").checked) q.includeInactive = true;
+      if ($("descending").checked) q.descending = true;
+
+      q.sortBy = $("sortBy").value;
+      q.pageSize = Number($("pageSize").value) || 20;
+      return q;
+    }
+
+    async function sendQuery() {
+      const query = buildQuery();
+      const body = JSON.stringify(query, null, 2);
+      const url = "/products/query";
+
+      // This is the whole point of the demo:
+      $("request").textContent =
+        `QUERY ${url} HTTP/1.1\nContent-Type: application/json\n\n${body}`;
+
+      $("status").textContent = "…sending";
+      $("status").className = "status";
+      $("response").textContent = "";
+      $("products").innerHTML = "";
+
+      try {
+        const res = await fetch(url, {
+          method: "QUERY", // <-- a real, custom HTTP verb, straight from the browser
+          headers: { "Content-Type": "application/json" },
+          body,
+        });
+
+        const text = await res.text();
+        $("status").textContent = `${res.status} ${res.statusText}`;
+        $("status").className = "status " + (res.ok ? "ok" : "err");
+
+        let data;
+        try { data = JSON.parse(text); } catch { data = null; }
+        $("response").textContent = data ? JSON.stringify(data, null, 2) : text;
+
+        if (data?.items) renderProducts(data);
+      } catch (err) {
+        $("status").textContent = "Network error";
+        $("status").className = "status err";
+        $("response").textContent = String(err);
+      }
+    }
+
+    function renderProducts(data) {
+      const host = $("products");
+      if (!data.items.length) {
+        host.innerHTML = `<div class="product"><span class="meta">No products matched this query.</span></div>`;
+        return;
+      }
+      const summary = document.createElement("div");
+      summary.className = "meta";
+      summary.style.marginBottom = ".2rem";
+      summary.textContent =
+        `${data.totalCount} match(es) · page ${data.page}/${data.totalPages}`;
+      host.appendChild(summary);
+
+      for (const p of data.items) {
+        const el = document.createElement("div");
+        el.className = "product";
+        el.innerHTML =
+          `<div><div class="name">${p.name}</div>` +
+          `<div class="meta">${p.category} · ${p.inStock} in stock` +
+          `${p.isActive ? "" : " · inactive"} · ${p.tags.join(", ")}</div></div>` +
+          `<div class="price">€${p.price.toFixed(2)}</div>`;
+        host.appendChild(el);
+      }
+    }
+
+    $("send").addEventListener("click", sendQuery);
+    // Fire one query on load so the page isn't empty.
+    sendQuery();
+  </script>
+</body>
+</html>
