@@ -1,5 +1,7 @@
 # http-query-net
 
+[![CI](https://github.com/dcarrascosa/http-query-net/actions/workflows/ci.yml/badge.svg)](https://github.com/dcarrascosa/http-query-net/actions/workflows/ci.yml)
+
 **Idioma:** [English](README.md) · **Español**
 
 > Un recorrido práctico y **ejecutable** por el método HTTP **`QUERY`** en

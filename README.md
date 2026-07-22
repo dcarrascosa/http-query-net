@@ -1,5 +1,7 @@
 # http-query-net
 
+[![CI](https://github.com/dcarrascosa/http-query-net/actions/workflows/ci.yml/badge.svg)](https://github.com/dcarrascosa/http-query-net/actions/workflows/ci.yml)
+
 **Language:** **English** · [Español](README.es.md)
 
 > A hands-on, **runnable** tour of the HTTP **`QUERY`** method in **.NET 10** —
