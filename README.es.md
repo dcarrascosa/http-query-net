@@ -4,6 +4,8 @@
 
 **Idioma:** [English](README.md) · **Español**
 
+![HTTP QUERY — el verbo que le faltaba a HTTP: lecturas con body, sin renunciar a nada. Seguro, idempotente, cacheable y con body.](docs/og-image.png)
+
 > Un recorrido práctico y **ejecutable** por el método HTTP **`QUERY`** en
 > **.NET 10** — servidor, cliente tipado, un playground interactivo en el
 > navegador, tests de integración y orquestación con **.NET Aspire** en un solo

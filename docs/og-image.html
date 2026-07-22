@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1200px; height: 627px; overflow: hidden; }
+  body {
+    font-family: "Segoe UI", system-ui, sans-serif;
+    background:
+      radial-gradient(ellipse 900px 500px at 85% -10%, rgba(124,156,255,.18), transparent 60%),
+      radial-gradient(ellipse 700px 400px at -5% 110%, rgba(90,209,160,.14), transparent 60%),
+      #0f1115;
+    color: #e6e9ef;
+    display: flex;
+    align-items: center;
+    padding: 0 56px;
+    gap: 48px;
+    position: relative;
+  }
+  .left { flex: 1.05; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 17px; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: #9aa4b2; margin-bottom: 18px;
+  }
+  .kicker .dotnet {
+    background: #512bd4; color: #fff; border-radius: 8px;
+    padding: 4px 12px; letter-spacing: .02em; font-size: 16px;
+  }
+  h1 { font-size: 84px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.02; }
+  h1 .verb {
+    font-family: "Cascadia Code", Consolas, monospace;
+    color: #5ad1a0; font-weight: 700;
+  }
+  .tagline { margin-top: 16px; font-size: 27px; color: #b7c0cc; font-weight: 400; line-height: 1.35; }
+  .tagline strong { color: #e6e9ef; font-weight: 650; }
+  .props { display: flex; gap: 12px; margin-top: 30px; }
+  .prop {
+    border: 1px solid #2a2f3a; background: rgba(23,26,33,.85);
+    border-radius: 999px; padding: 9px 18px; font-size: 19px; color: #cdd5df;
+  }
+  .prop b { color: #5ad1a0; margin-right: 6px; }
+  .repo {
+    margin-top: 34px; display: inline-flex; align-items: center; gap: 12px;
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 21px; color: #7c9cff;
+  }
+  .repo svg { width: 26px; height: 26px; fill: #9aa4b2; }
+  .right { flex: 1; }
+  .term {
+    background: #171a21; border: 1px solid #2a2f3a; border-radius: 16px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.5);
+    overflow: hidden;
+  }
+  .term-bar {
+    display: flex; align-items: center; gap: 8px;
+    background: #1e222b; padding: 13px 18px; border-bottom: 1px solid #2a2f3a;
+  }
+  .dot { width: 13px; height: 13px; border-radius: 50%; }
+  .term-title { margin-left: 10px; font-size: 15px; color: #9aa4b2; font-family: Consolas, monospace; }
+  pre {
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 18.5px; line-height: 1.62; padding: 22px 26px; color: #cdd5df;
+  }
+  .m { color: #5ad1a0; font-weight: 700; }
+  .h { color: #9aa4b2; }
+  .k { color: #7c9cff; }
+  .s { color: #e8c07d; }
+  .ok { color: #5ad1a0; }
+  .cm { color: #6b7684; font-style: italic; }
+  .rfc {
+    position: absolute; top: 40px; right: 56px;
+    font-size: 16px; font-weight: 600; letter-spacing: .08em;
+    color: #9aa4b2; border: 1px solid #2a2f3a; border-radius: 999px;
+    padding: 7px 16px; background: rgba(23,26,33,.7);
+  }
+</style>
+</head>
+<body>
+  <div class="rfc">RFC 10008</div>
+
+  <div class="left">
+    <div class="kicker"><span class="dotnet">.NET 10</span> NUEVO MÉTODO HTTP</div>
+    <h1>HTTP <span class="verb">QUERY</span></h1>
+    <p class="tagline">El verbo que le faltaba a HTTP:<br>
+      <strong>lecturas con body</strong>, sin renunciar a nada.</p>
+    <div class="props">
+      <div class="prop"><b>✓</b> Seguro</div>
+      <div class="prop"><b>✓</b> Idempotente</div>
+      <div class="prop"><b>✓</b> Cacheable</div>
+      <div class="prop"><b>✓</b> Body</div>
+    </div>
+    <div class="repo">
+      <svg viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+      dcarrascosa/http-query-net
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="term">
+      <div class="term-bar">
+        <span class="dot" style="background:#ff5f57"></span>
+        <span class="dot" style="background:#febc2e"></span>
+        <span class="dot" style="background:#28c840"></span>
+        <span class="term-title">demo.http</span>
+      </div>
+      <pre><span class="m">QUERY</span> /products/query <span class="h">HTTP/1.1</span>
+<span class="h">Content-Type:</span> application/json
+
+{
+  <span class="k">"categories"</span>: [<span class="s">"keyboards"</span>],
+  <span class="k">"inStockOnly"</span>: <span class="s">true</span>,
+  <span class="k">"sortBy"</span>: <span class="s">"price"</span>
+}
+
+<span class="ok">HTTP/1.1 200 OK</span>   <span class="cm">// y además, cacheable ✨</span>
+<span class="h">Cache-Control:</span> public, max-age=60</pre>
+    </div>
+  </div>
+</body>
+</html>

@@ -4,6 +4,8 @@
 
 **Language:** **English** · [Español](README.es.md)
 
+![HTTP QUERY — the verb HTTP was missing: reads with a body, giving up nothing. Safe, idempotent, cacheable, with a body.](docs/og-image.png)
+
 > A hands-on, **runnable** tour of the HTTP **`QUERY`** method in **.NET 10** —
 > server, typed client, an interactive browser playground, integration tests,
 > and one-command **.NET Aspire** orchestration.
