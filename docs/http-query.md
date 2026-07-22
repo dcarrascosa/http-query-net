@@ -74,8 +74,22 @@ QUERY responses are cacheable, but a cache key derived from a URL alone isn't
 enough — two QUERY requests to the same URL can differ entirely by body. RFC
 10008 addresses this with a mechanism that lets the origin advertise a
 `Content-Location` identifying the query result as a resource, so downstream
-caches can key on it. In this demo we keep responses simple and don't set cache
-headers; adding them is a natural next exercise.
+caches can key on it.
+
+This demo implements exactly that. Every QUERY response carries:
+
+```
+Cache-Control: public, max-age=60
+Content-Location: /products/query-results/{base64url-encoded-query}
+```
+
+The advertised path is a plain **GET** route that reproduces the same result
+byte for byte, so any URL-keyed cache (CDN, proxy, browser) can store and serve
+it. The integration tests `Query_response_advertises_cacheability` and
+`Content_location_resolves_to_the_same_result_via_get` pin this behaviour down.
+
+> In production you'd typically persist a query id or hash instead of encoding
+> the whole query into the path — the demo encodes it to stay stateless.
 
 ## Production checklist
 

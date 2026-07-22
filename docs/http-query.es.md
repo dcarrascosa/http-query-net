@@ -74,9 +74,23 @@ Las respuestas QUERY son cacheables, pero una clave de caché derivada solo de l
 URL no basta — dos peticiones QUERY a la misma URL pueden diferir por completo
 en el body. El RFC 10008 lo resuelve con un mecanismo que permite al origen
 anunciar un `Content-Location` que identifica el resultado de la consulta como
-un recurso, de modo que las cachés intermedias puedan usarlo como clave. En esta
-demo mantenemos las respuestas simples y no fijamos cabeceras de caché;
-añadirlas es un ejercicio natural como siguiente paso.
+un recurso, de modo que las cachés intermedias puedan usarlo como clave.
+
+Esta demo implementa exactamente eso. Cada respuesta QUERY lleva:
+
+```
+Cache-Control: public, max-age=60
+Content-Location: /products/query-results/{consulta-codificada-base64url}
+```
+
+La ruta anunciada es un **GET** normal que reproduce el mismo resultado byte a
+byte, así que cualquier caché con clave por URL (CDN, proxy, navegador) puede
+almacenarlo y servirlo. Los tests de integración
+`Query_response_advertises_cacheability` y
+`Content_location_resolves_to_the_same_result_via_get` fijan este comportamiento.
+
+> En producción normalmente persistirías un id o hash de la consulta en lugar de
+> codificarla entera en la ruta — la demo la codifica para mantenerse sin estado.
 
 ## Checklist de producción
 

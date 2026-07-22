@@ -98,6 +98,44 @@ public sealed class ProductQueryApiTests(WebApplicationFactory<Program> factory)
     }
 
     [Fact]
+    public async Task Query_response_advertises_cacheability()
+    {
+        var response = await SendQueryAsync(Client, new ProductQuery { Categories = ["mice"] });
+
+        // QUERY is cacheable — the endpoint says so, and hands URL-keyed caches
+        // a Content-Location they can actually use as a key (RFC 10008).
+        Assert.True(response.Headers.CacheControl?.Public);
+        Assert.Equal(TimeSpan.FromSeconds(60), response.Headers.CacheControl?.MaxAge);
+        Assert.StartsWith("/products/query-results/",
+            response.Content.Headers.ContentLocation?.ToString());
+    }
+
+    [Fact]
+    public async Task Content_location_resolves_to_the_same_result_via_get()
+    {
+        var queryResponse = await SendQueryAsync(Client,
+            new ProductQuery { Categories = ["monitors"], SortBy = ProductSortField.Price });
+        var location = queryResponse.Content.Headers.ContentLocation!.ToString();
+
+        var getResponse = await Client.GetAsync(location);
+
+        // The advertised resource is an ordinary GET — and returns exactly the
+        // bytes the QUERY did. That's what makes the result cacheable anywhere.
+        getResponse.EnsureSuccessStatusCode();
+        Assert.Equal(
+            await queryResponse.Content.ReadAsStringAsync(),
+            await getResponse.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task Unknown_query_result_token_returns_not_found()
+    {
+        var response = await Client.GetAsync("/products/query-results/not-something-we-minted");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Malformed_body_returns_bad_request()
     {
         var response = await Client.SendAsync(new HttpRequestMessage(HttpMethod.Query, "/products/query")
