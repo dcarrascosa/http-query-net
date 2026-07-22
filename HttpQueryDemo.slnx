@@ -1,2 +1,5 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/HttpQueryDemo.Contracts/HttpQueryDemo.Contracts.csproj" />
+  </Folder>
 </Solution>
