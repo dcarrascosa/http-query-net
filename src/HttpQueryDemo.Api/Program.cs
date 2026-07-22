@@ -4,6 +4,9 @@ using HttpQueryDemo.Api.Endpoints;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Aspire service defaults: OpenTelemetry, health checks, service discovery.
+builder.AddServiceDefaults();
+
 // The in-memory catalogue is stateless and thread-safe, so a singleton is fine.
 builder.Services.AddSingleton<ProductCatalog>();
 
@@ -17,8 +20,8 @@ var app = builder.Build();
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-// A friendly liveness endpoint.
-app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
+// Aspire health/liveness endpoints (/health and /alive in development).
+app.MapDefaultEndpoints();
 
 // The star of the show: GET-like semantics, POST-like body → HTTP QUERY.
 app.MapProductQueryEndpoints();

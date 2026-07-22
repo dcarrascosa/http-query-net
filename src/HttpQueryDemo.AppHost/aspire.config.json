@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "HttpQueryDemo.AppHost.csproj"
+  }
+}

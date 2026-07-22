@@ -13,17 +13,20 @@ var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings
     ContentRootPath = AppContext.BaseDirectory,
 });
 
-// Where does the API live? Configurable, with a sensible local default that
-// matches the API's launch profile.
-var baseUrl = builder.Configuration["CatalogApi:BaseUrl"] ?? "http://localhost:5011";
+// Aspire service defaults: OpenTelemetry plus — crucially for us — service
+// discovery and a standard resilience handler applied to *every* HttpClient.
+// That's why there's no explicit .AddStandardResilienceHandler() below.
+builder.AddServiceDefaults();
 
-// Register a typed client through IHttpClientFactory and bolt on the standard
-// resilience pipeline (retries, circuit breaker, timeouts). Because QUERY is
-// idempotent, retrying it is safe — unlike a naive POST-for-reads approach.
-builder.Services
-    .AddHttpClient<CatalogClient>(client =>
-        client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/"))
-    .AddStandardResilienceHandler();
+// The API is addressed by its logical service name. Service discovery resolves
+// "catalog-api" from Aspire (when orchestrated) or from the "Services" section
+// of appsettings.json (when this console is run on its own).
+var baseUrl = builder.Configuration["CatalogApi:BaseUrl"] ?? "http://catalog-api";
+
+// Register the typed client through IHttpClientFactory. Retries are safe here
+// because QUERY is idempotent — a guarantee POST can't give you.
+builder.Services.AddHttpClient<CatalogClient>(client =>
+    client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/"));
 
 using var host = builder.Build();
 var catalog = host.Services.GetRequiredService<CatalogClient>();

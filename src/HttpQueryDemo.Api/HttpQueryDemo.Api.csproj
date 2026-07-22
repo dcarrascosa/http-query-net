@@ -4,6 +4,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\HttpQueryDemo.Contracts\HttpQueryDemo.Contracts.csproj" />
+    <ProjectReference Include="..\HttpQueryDemo.ServiceDefaults\HttpQueryDemo.ServiceDefaults.csproj" />
   </ItemGroup>
 
 </Project>
