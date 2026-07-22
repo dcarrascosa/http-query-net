@@ -16,5 +16,7 @@ public static class ProductJson
     public static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() },
+        // Keep the QUERY body as small as the query itself: omit unset filters.
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 }
