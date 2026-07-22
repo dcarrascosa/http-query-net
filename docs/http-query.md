@@ -1,5 +1,7 @@
 # The HTTP `QUERY` method, in depth
 
+**Language:** **English** · [Español](http-query.es.md)
+
 A companion to the code in this repo. If you've skimmed the [README](../README.md),
 this is the "why" behind every design choice.
 

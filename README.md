@@ -1,5 +1,7 @@
 # http-query-net
 
+**Language:** **English** · [Español](README.es.md)
+
 > A hands-on, **runnable** tour of the HTTP **`QUERY`** method in **.NET 10** —
 > server, typed client, an interactive browser playground, integration tests,
 > and one-command **.NET Aspire** orchestration.
